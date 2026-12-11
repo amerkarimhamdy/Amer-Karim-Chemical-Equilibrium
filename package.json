@@ -1,0 +1,12 @@
+{
+  "name": "amer-karim-equilibrium",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Chemical equilibrium: Kc, the reaction quotient, the direction of the shift, Kp and how far a reaction goes, by Amer Karim",
+  "type": "commonjs",
+  "scripts": {
+    "test": "node --test"
+  },
+  "license": "MIT",
+  "author": "Amer Karim"
+}

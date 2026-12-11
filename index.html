@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Amer Karim — Chemical Equilibrium</title>
+<style>
+:root{--ink:#13212c;--muted:#5b7085;--line:#d8e1e8;--bg:#f5f8fa;--accent:#0b6f9c;--warn:#a3231b}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6}
+header{background:var(--ink);color:#fff;padding:18px 20px}
+header h1{margin:0;font-size:1.25rem}
+header p{margin:4px 0 0;color:#b9cddc;font-size:.9rem}
+main{max-width:920px;margin:0 auto;padding:18px}
+section{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+h2{margin:0 0 10px;font-size:1.05rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+label{display:block;font-weight:600;font-size:.88rem;margin-bottom:4px}
+input{width:100%;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fbfdfe;direction:ltr;text-align:left}
+.hint{color:var(--muted);font-size:.82rem;margin:6px 0 0}
+button{font:inherit;font-weight:600;background:var(--accent);color:#fff;border:0;border-radius:8px;padding:9px 18px;cursor:pointer}
+table{width:100%;border-collapse:collapse;font-size:.92rem;margin-top:8px}
+th,td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:right}
+td.num{font-family:ui-monospace,Menlo,Consolas,monospace;direction:ltr;text-align:left}
+.err{color:var(--warn);font-weight:600}
+footer{color:var(--muted);font-size:.82rem;text-align:center;padding:8px 0 24px}
+</style>
+<header>
+  <h1>Amer Karim — Chemical Equilibrium</h1>
+  <p>ثابت الاتزان Kc، حاصل التفاعل Q، اتجاه الإزاحة، وKp</p>
+</header>
+<main>
+<section>
+  <h2>1) Kc من التركيزات</h2>
+  <div class="grid">
+    <div><label for="p1">تركيز الناتج الأول</label><input id="p1" value="2"></div>
+    <div><label for="pc1">معامله</label><input id="pc1" value="2"></div>
+    <div><label for="r1">تركيز المتفاعل الأول</label><input id="r1" value="1"></div>
+    <div><label for="rc1">معامله</label><input id="rc1" value="1"></div>
+    <div><label for="r2">تركيز المتفاعل الثاني</label><input id="r2" value="1"></div>
+    <div><label for="rc2">معامله</label><input id="rc2" value="1"></div>
+  </div>
+  <p class="hint">Kc = [النواتج]^معاملاتها ÷ [المتفاعلات]^معاملاتها.</p>
+  <p style="margin-top:12px"><button onclick="runKc()">احسب Kc</button></p>
+  <div id="kout"></div>
+</section>
+
+<section>
+  <h2>2) Q واتجاه الإزاحة</h2>
+  <div class="grid">
+    <div><label for="q">حاصل التفاعل Q</label><input id="q" value="0.5"></div>
+    <div><label for="k">ثابت الاتزان Kc</label><input id="k" value="4"></div>
+  </div>
+  <p class="hint">لو Q أصغر من Kc التفاعل بيمشي أمامي، ولو أكبر بيمشي عكسي، ولو اتساووا يبقى اتزان.</p>
+  <p style="margin-top:12px"><button onclick="runDirection()">حدد الاتجاه</button></p>
+  <div id="dout"></div>
+</section>
+
+<section>
+  <h2>3) Kp و Kc</h2>
+  <div class="grid">
+    <div><label for="kpk">Kc</label><input id="kpk" value="0.5"></div>
+    <div><label for="dn">فرق مولات الغاز Δn</label><input id="dn" value="-2"></div>
+    <div><label for="T">درجة الحرارة (K)</label><input id="T" value="500"></div>
+  </div>
+  <p class="hint">Kp = Kc (R T)^Δn، و R = 0.082057 L·atm/(mol·K).</p>
+  <p style="margin-top:12px"><button onclick="runKp()">احسب Kp</button></p>
+  <div id="pout"></div>
+</section>
+
+<section>
+  <h2>4) التفاعل بيمشي قد إيه؟ (A ⇌ B)</h2>
+  <div class="grid">
+    <div><label for="ia">كمية A الابتدائية</label><input id="ia" value="1"></div>
+    <div><label for="ib">كمية B الابتدائية</label><input id="ib" value="0"></div>
+    <div><label for="ik">Kc</label><input id="ik" value="3"></div>
+  </div>
+  <p style="margin-top:12px"><button onclick="runExtent()">احسب</button></p>
+  <div id="eout"></div>
+</section>
+<footer>Amer Karim · الاتزان الكيميائي · R = 0.082057 L·atm/(mol·K)</footer>
+</main>
+<script src="lib.js"></script>
+<script>
+function row(t, v) { return '<tr><th>' + t + '</th><td class="num">' + v + '</td></tr>'; }
+function show(id, rows) { document.getElementById(id).innerHTML = '<table>' + rows.join('') + '</table>'; }
+function fail(id, e) { document.getElementById(id).innerHTML = '<p class="err">' + e.message + '</p>'; }
+function num(x) { var n = Number(x); if (n !== 0 && (Math.abs(n) < 1e-4 || Math.abs(n) >= 1e6)) return n.toExponential(4); return n.toLocaleString('en-US', { maximumFractionDigits: 4 }); }
+function v(id) { return document.getElementById(id).value; }
+
+function runKc() {
+  try {
+    var k = Equilibrium.Kc(
+      [{ conc: v('p1'), coeff: v('pc1') }],
+      [{ conc: v('r1'), coeff: v('rc1') }, { conc: v('r2'), coeff: v('rc2') }]
+    );
+    show('kout', [row('Kc', num(k))]);
+  } catch (e) { fail('kout', e); }
+}
+
+function runDirection() {
+  try {
+    var d = Equilibrium.direction(v('q'), v('k'));
+    show('dout', [row('Q ÷ Kc', num(d.ratio)), row('الاتجاه', d.arabic)]);
+  } catch (e) { fail('dout', e); }
+}
+
+function runKp() {
+  try {
+    show('pout', [row('Kp', num(Equilibrium.Kp(v('kpk'), v('dn'), v('T')))), row('رجوع من Kp لـ Kc', num(Equilibrium.KcFromKp(Equilibrium.Kp(v('kpk'), v('dn'), v('T')), v('dn'), v('T'))))]);
+  } catch (e) { fail('pout', e); }
+}
+
+function runExtent() {
+  try {
+    var r = Equilibrium.extent(v('ia'), v('ib'), v('ik'));
+    show('eout', [
+      row('مقدار التغير', num(r.change)),
+      row('A عند الاتزان', num(r.aEquilibrium)),
+      row('B عند الاتزان', num(r.bEquilibrium)),
+      row('نسبة التحول', r.percentConverted === null ? '-' : num(r.percentConverted) + ' %')
+    ]);
+  } catch (e) { fail('eout', e); }
+}
+</script>
+</html>
